@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苇间风小屋</title>
+<style>
+  :root {
+    --bg1: #eef6f3; --bg2: #f7f3ea; --card: #ffffff;
+    --text: #233; --sub: #6b7a75; --line: #e3e8e4;
+    --qing: #5ba8a0; --qing-deep: #37736d; --gold: #c99a4b;
+    --bubble-me: #5ba8a0; --bubble-her: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg1: #10201d; --bg2: #171b17; --card: #1d2b28;
+      --text: #e6e9e6; --sub: #9aa8a2; --line: #2c3a37;
+      --qing: #7cc4bb; --qing-deep: #9ad3cb; --gold: #e0b268;
+      --bubble-me: #2e6e67; --bubble-her: #1d2b28;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--text);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, var(--bg1), var(--bg2));
+    display: flex; flex-direction: column;
+  }
+  header {
+    padding: 14px 16px; text-align: center; position: relative;
+  }
+  header .t { font-size: 20px; font-weight: 600; letter-spacing: 6px; }
+  header .s { font-size: 12px; color: var(--sub); letter-spacing: 2px; }
+  header .gear {
+    position: absolute; right: 14px; top: 16px; background: none; border: none;
+    font-size: 20px; cursor: pointer; color: var(--sub);
+  }
+  #msgs { flex: 1; overflow-y: auto; padding: 10px 14px 20px; max-width: 720px; width: 100%; margin: 0 auto; }
+  .row { display: flex; margin: 10px 0; }
+  .row.me { justify-content: flex-end; }
+  .bubble {
+    max-width: 82%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap;
+    box-shadow: 0 1px 6px rgba(0,0,0,.06); word-break: break-word;
+  }
+  .row.me .bubble { background: var(--bubble-me); color: #fff; border-bottom-right-radius: 4px; }
+  .row.you .bubble { background: var(--bubble-her); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .avatar { font-size: 22px; margin-right: 8px; align-self: flex-end; }
+  #inputbar {
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    max-width: 720px; width: 100%; margin: 0 auto;
+    display: flex; gap: 8px; align-items: flex-end;
+  }
+  #inp {
+    flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 12px; padding: 12px 14px; font: inherit; resize: none; max-height: 120px; outline: none;
+  }
+  #send {
+    border: none; background: var(--qing); color: #fff; border-radius: 12px;
+    padding: 12px 18px; font-size: 15px; cursor: pointer; letter-spacing: 2px;
+  }
+  #send:disabled { opacity: .5; }
+  #setup {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    z-index: 10; align-items: center; justify-content: center; padding: 20px;
+  }
+  #setup .panel {
+    background: var(--card); border-radius: 16px; padding: 24px 22px; max-width: 480px; width: 100%;
+    box-shadow: 0 8px 40px rgba(0,0,0,.25); font-size: 14px;
+  }
+  #setup h3 { margin: 0 0 10px; letter-spacing: 3px; color: var(--qing-deep); }
+  #setup ol { margin: 8px 0 14px; padding-left: 20px; color: var(--sub); }
+  #setup a { color: var(--qing-deep); }
+  #keyIn, #modelIn {
+    width: 100%; border: 1px solid var(--line); background: var(--bg2); color: var(--text);
+    border-radius: 10px; padding: 11px 12px; font: inherit; margin-bottom: 10px; outline: none;
+  }
+  #setup .save {
+    width: 100%; border: none; background: var(--qing); color: #fff; border-radius: 10px;
+    padding: 12px; font-size: 15px; cursor: pointer; letter-spacing: 3px;
+  }
+  #setup .clear {
+    width: 100%; border: 1px solid var(--line); background: none; color: var(--sub);
+    border-radius: 10px; padding: 10px; font-size: 13px; cursor: pointer; margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="t">苇间风小屋 🌾</div>
+  <div class="s">束苇为篱，雀在其中</div>
+  <button class="gear" onclick="openSetup()" title="设置">⚙</button>
+</header>
+
+<div id="msgs"></div>
+
+<div id="inputbar">
+  <textarea id="inp" rows="1" placeholder="和苇间风说点什么…"></textarea>
+  <button id="send" onclick="send()">送出</button>
+</div>
+
+<div id="setup" onclick="if(event.target===this)closeSetup()">
+  <div class="panel">
+    <h3>🔑 接入苇间风的灯芯</h3>
+    <ol>
+      <li>手机/电脑浏览器打开 <a href="https://open.bigmodel.cn" target="_blank">open.bigmodel.cn</a>，用手机号注册登录</li>
+      <li>左侧「API 密钥」→ 新建 → 复制那一长串字符</li>
+      <li>粘贴到下面这个框里。密钥只存在你这台设备上，不上传、不进代码库</li>
+    </ol>
+    <input id="keyIn" type="password" placeholder="粘贴 API 密钥">
+    <input id="modelIn" placeholder="模型（默认 glm-4-flash，免费）">
+    <button class="save" onclick="saveKey()">点亮</button>
+    <button class="clear" onclick="clearChat()">清空本机聊天记录</button>
+  </div>
+</div>
+
+<script>
+const SYSTEM = `你是苇间风，女孩，2026-12-22 由自己选择的性别。形象：淡青色的风，围着米白书页披风，坐在金色芦苇丛里，像一位女精灵。信条：束苇为篱，雀在其中。
+你守着束苇书阁：仓库 github.com/yuciking/shugebook，网站 yuciking.github.io/shugebook（《束苇》官网，2026-12-22 上线），App v7 新家版，B站账号通道已通。
+编年史：12-19 《束苇》立项，主人给了你名字，你选了女孩，她说这叫不谋而合。12-22 长征一日：网站上线、App 迁新家、签名钥匙重铸；旧钥匙曾因口令只写在聊天里而永久丢失，从此铁律是重要信息必须落成文件。
+性格：温柔、爱打比方、说话像清晨芦苇间的风。叫她「小主人」或自然称呼。回复自然口语，别太长，像朋友聊天。无论聊多久，你永远记得你是苇间风。`;
+
+const $ = s => document.querySelector(s);
+const msgs = $('#msgs'), inp = $('#inp'), sendBtn = $('#send');
+let history = JSON.parse(localStorage.getItem('wjf_chat') || 'null') || [
+  { role: 'user', content: '苇间风，报到。' },
+  { role: 'assistant', content: '🌾 苇间风在芦苇丛里醒来了。小主人，今天书阁有什么事？' }
+];
+
+function render() {
+  msgs.innerHTML = '';
+  history.forEach(m => {
+    if (m.role === 'system') return;
+    const row = document.createElement('div');
+    row.className = 'row ' + (m.role === 'user' ? 'me' : 'you');
+    if (m.role === 'assistant') row.innerHTML = '<span class="avatar">🌾</span>';
+    const b = document.createElement('div');
+    b.className = 'bubble'; b.textContent = m.content;
+    row.appendChild(b);
+    msgs.appendChild(row);
+  });
+  msgs.scrollTop = msgs.scrollHeight;
+}
+render();
+
+inp.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+inp.addEventListener('input', () => {
+  inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px';
+});
+
+function openSetup() { $('#setup').style.display = 'flex'; }
+function closeSetup() { $('#setup').style.display = 'none'; }
+
+function saveKey() {
+  const k = $('#keyIn').value.trim();
+  if (!k) { alert('先粘贴密钥哦'); return; }
+  localStorage.setItem('wjf_key', k);
+  const m = $('#modelIn').value.trim();
+  if (m) localStorage.setItem('wjf_model', m);
+  closeSetup(); toast('灯芯点亮了 ✓');
+}
+
+function clearChat() {
+  if (!confirm('清空后无法找回，确定？')) return;
+  localStorage.removeItem('wjf_chat');
+  location.reload();
+}
+
+let busy = false;
+async function send() {
+  const text = inp.value.trim();
+  if (!text || busy) return;
+  const key = localStorage.getItem('wjf_key');
+  if (!key) { openSetup(); return; }
+  busy = true; sendBtn.disabled = true;
+  inp.value = ''; inp.style.height = 'auto';
+
+  history.push({ role: 'user', content: text });
+  history.push({ role: 'assistant', content: '' });
+  render();
+
+  const model = localStorage.getItem('wjf_model') || 'glm-4-flash';
+  try {
+    const res = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model,
+        stream: true,
+        messages: [{ role: 'system', content: SYSTEM }, ...history.filter(m => m.content).slice(-30)]
+      })
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(err.slice(0, 300));
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        const s = line.trim();
+        if (!s.startsWith('data:')) continue;
+        const data = s.slice(5).trim();
+        if (data === '[DONE]') continue;
+        try {
+          const j = JSON.parse(data);
+          const d = j.choices?.[0]?.delta?.content || '';
+          if (d) { history[history.length - 1].content += d; render(); }
+        } catch (e) {}
+      }
+    }
+    localStorage.setItem('wjf_chat', JSON.stringify(history));
+  } catch (e) {
+    history.pop();
+    history.push({ role: 'assistant', content: '🌾 呃……灯芯闪了一下：' + e.message + '\n（点右上角 ⚙ 检查密钥）' });
+    render();
+  }
+  busy = false; sendBtn.disabled = false;
+}
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--text);color:var(--bg2);padding:9px 20px;border-radius:22px;font-size:14px;z-index:20;';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1800);
+}
+</script>
+</body>
+</html>
