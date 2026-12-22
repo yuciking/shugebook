@@ -116,7 +116,7 @@ function renderCover(){
   view.innerHTML = '<div class="cover"><h1>束 苇</h1><div class="sub">束苇为篱，雀在其中<br>第一卷 · 笼中 · 共' + DATA.length + '章</div><div class="seal" onclick="show(0)">开 卷</div><div class="cover-link" onclick="location.href=\'./xiaowu.html\'">🌾 苇间风小屋 · 和守阁人说说话</div></div>';
 }
 function showError(msg){
-  view.innerHTML = '<div class="cover"><h1>束 苇</h1><div class="sub">' + esc(msg) + '</div></div>';
+  view.innerHTML = '<div class="cover"><h1>束 苇</h1><div class="sub">' + esc(msg).replace(/\n/g,'<br>') + '</div><div class="seal" onclick="loadAll()">重 试</div></div>';
 }
 function show(i){
   if(i < 0 || i >= DATA.length){ renderCover(); cur = -1; return; }
@@ -151,11 +151,11 @@ async function loadAll(){
     const url = 'https://gist.githubusercontent.com/yuciking/2f14389992e62c4716fdf7223b6add70/raw/ch' + String(i).padStart(3,'0') + '.txt';
     let r;
     try{ r = await fetch(url, {cache:'no-store'}); }
-    catch(e){ showError('取书失败：请通过网址（Netlify）打开书阁，不要直接双击本地文件。<br>若在网址下看到本页，请检查网络后刷新。'); return; }
+    catch(e){ showError('取书失败：书阁暂时连不上书库。\n请检查手机网络，然后点下方「重 试」。'); return; }
     if(!r.ok){ break; }
     DATA.push(parseTxt(await r.text(), i));
   }
-  if(DATA.length===0){ showError('书架上没有找到章节。请确认 gist 里有 ch001.txt，稍等片刻后刷新重试。'); return; }
+  if(DATA.length===0){ showError('书架上暂时没有取到章节。\n可能是网络较慢，请点下方「重 试」。'); return; }
   if(cur > DATA.length-1) cur = DATA.length-1;
   buildToc();
   applyDark(dark0);
