@@ -143,24 +143,58 @@ function buildToc(){
     tocList.appendChild(a);
   });
 }
+function saveBook(){
+  try{ localStorage.setItem('suwei_book', JSON.stringify(DATA.map(c=>({title:c.title, lines:c.paras.map(p=>p.t==='sep'?'※':p.v)})))); localStorage.setItem('suwei_book_time', String(Date.now())); }catch(e){}
+}
+function loadBook(){
+  try{
+    const s = localStorage.getItem('suwei_book'); if(!s) return null;
+    const j = JSON.parse(s);
+    return j.map((c,i)=>({num:toCN(i+1), title:c.title, paras:(c.lines||[]).map(l=>l==='※'?{t:'sep'}:{t:'p',v:l})}));
+  }catch(e){ return null; }
+}
+async function fetchJSON(url){ const r = await fetch(url, {cache:'no-store'}); if(!r.ok) throw new Error('bad'); return await r.json(); }
+function dataFromJSON(j){ return (j.chapters||[]).map((c,i)=>({num:toCN(i+1), title:c.title, paras:(c.lines||[]).map(l=>l==='※'?{t:'sep'}:{t:'p',v:l})})); }
+
 async function loadAll(){
   renderCover();
   view.querySelector('.sub').textContent = '正在取书……';
-  const MAX = 500;
-  for(let i=1;i<=MAX;i++){
-    const url = 'https://gist.githubusercontent.com/yuciking/2f14389992e62c4716fdf7223b6add70/raw/ch' + String(i).padStart(3,'0') + '.txt';
-    let r;
-    try{ r = await fetch(url, {cache:'no-store'}); }
-    catch(e){ showError('取书失败：书阁暂时连不上书库。\n请检查手机网络，然后点下方「重 试」。'); return; }
-    if(!r.ok){ break; }
-    DATA.push(parseTxt(await r.text(), i));
+  let ok = false, offline = false;
+  const SOURCES = [
+    'https://cdn.jsdelivr.net/gh/yuciking/shugebook@main/chapters.json',
+    'https://yuciking.github.io/shugebook/chapters.json'
+  ];
+  for(const url of SOURCES){
+    try{ DATA = dataFromJSON(await fetchJSON(url)); if(DATA.length){ ok = true; break; } }catch(e){}
   }
-  if(DATA.length===0){ showError('书架上暂时没有取到章节。\n可能是网络较慢，请点下方「重 试」。'); return; }
+  if(!ok){
+    const MAX = 500;
+    for(let i=1;i<=MAX;i++){
+      const url = 'https://gist.githubusercontent.com/yuciking/2f14389992e62c4716fdf7223b6add70/raw/ch' + String(i).padStart(3,'0') + '.txt';
+      let r;
+      try{ r = await fetch(url, {cache:'no-store'}); }catch(e){ break; }
+      if(!r.ok){ break; }
+      DATA.push(parseTxt(await r.text(), i));
+    }
+    if(DATA.length){ ok = true; }
+  }
+  if(ok && DATA.length){ saveBook(); }
+  if(!ok){
+    const cached = loadBook();
+    if(cached && cached.length){ DATA = cached; ok = true; offline = true; }
+  }
+  if(!ok){ showError('取书失败：书阁暂时连不上书库。\n请检查手机网络，然后点下方「重 试」。'); return; }
   if(cur > DATA.length-1) cur = DATA.length-1;
   buildToc();
   applyDark(dark0);
   document.documentElement.style.setProperty('--fs', fs_+'px');
   show(hadSaved && cur >= 0 ? cur : -1);
+  if(offline){
+    const d = document.createElement('div');
+    d.style.cssText = 'text-align:center;color:var(--ink2);font-size:13px;letter-spacing:1px;padding:6px 0 0';
+    d.textContent = '（离线模式：展示上次取回的书，联网后重新打开书阁即可刷新）';
+    view.prepend(d);
+  }
 }
 loadAll();
 if('serviceWorker' in navigator && location.protocol==='https:'){
