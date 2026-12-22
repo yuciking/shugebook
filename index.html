@@ -35,6 +35,8 @@ button.ctl:hover{border-color:var(--accent);color:var(--accent)}
 #toc a:hover{background:var(--card)}
 #toc a.on{border-color:var(--accent);color:var(--accent)}
 #toc a.hut{color:var(--accent);border:1px dashed var(--accent);text-align:center;letter-spacing:1px}
+.ob{margin:12px 0 4px;padding:8px 12px;border-radius:8px;font-size:12px;color:var(--ink2);border:1px solid var(--line);cursor:pointer;text-align:center;letter-spacing:1px}
+.ob.on{color:var(--accent);border-color:var(--accent)}
 #mask{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none;z-index:15}
 #mask.on{display:block}
 main{max-width:680px;margin:0 auto;padding:34px 20px 90px}
@@ -75,7 +77,7 @@ button.ctl{padding:4px 8px;font-size:12px}
   <button class="ctl" onclick="openToc()">目录</button>
 </header>
 <div id="mask" onclick="closeToc()"></div>
-<div id="toc"><h2>目 录</h2><a class="hut" onclick="location.href='./xiaowu.html'">🌾 苇间风小屋 · 和守阁人说说话</a><div id="tocList"></div></div>
+<div id="toc"><h2>目 录</h2><a class="hut" onclick="location.href='./xiaowu.html'">🌾 苇间风小屋 · 和守阁人说说话</a><div id="ob" class="ob" onclick="toggleOB()"></div><div id="tocList"></div></div>
 <main id="view"></main>
 <footer>束苇为篱，雀在其中</footer>
 <script>
@@ -143,6 +145,17 @@ function buildToc(){
     tocList.appendChild(a);
   });
 }
+function renderOB(){
+  const el = document.getElementById('ob'); if(!el) return;
+  const on = (()=>{try{return localStorage.getItem('suwei_ob')==='1'}catch(e){return false}})();
+  el.textContent = on ? '📚 离线存书：开（断网也能读）' : '📚 离线存书：关（点按开启）';
+  el.classList.toggle('on', on);
+}
+function toggleOB(){
+  const on = (()=>{try{return localStorage.getItem('suwei_ob')==='1'}catch(e){return false}})();
+  try{ localStorage.setItem('suwei_ob', on?'0':'1'); if(on){ localStorage.removeItem('suwei_book'); localStorage.removeItem('suwei_book_time'); } }catch(e){}
+  renderOB();
+}
 function saveBook(){
   try{ localStorage.setItem('suwei_book', JSON.stringify(DATA.map(c=>({title:c.title, lines:c.paras.map(p=>p.t==='sep'?'※':p.v)})))); localStorage.setItem('suwei_book_time', String(Date.now())); }catch(e){}
 }
@@ -178,8 +191,9 @@ async function loadAll(){
     }
     if(DATA.length){ ok = true; }
   }
-  if(ok && DATA.length){ saveBook(); }
-  if(!ok){
+  const OB = (()=>{try{return localStorage.getItem('suwei_ob')==='1'}catch(e){return false}})();
+  if(ok && DATA.length && OB){ saveBook(); }
+  if(!ok && OB){
     const cached = loadBook();
     if(cached && cached.length){ DATA = cached; ok = true; offline = true; }
   }
@@ -196,6 +210,7 @@ async function loadAll(){
     view.prepend(d);
   }
 }
+renderOB();
 loadAll();
 if('serviceWorker' in navigator && location.protocol==='https:'){
   try{ navigator.serviceWorker.register('./sw.js'); }catch(e){}
