@@ -36,6 +36,10 @@
     position: absolute; right: 14px; top: 16px; background: none; border: none;
     font-size: 20px; cursor: pointer; color: var(--sub);
   }
+  header .home {
+    position: absolute; left: 14px; top: 16px; font-size: 13px; color: var(--sub);
+    text-decoration: none; border-bottom: 1px dashed var(--line); padding-bottom: 2px;
+  }
   #msgs { flex: 1; overflow-y: auto; padding: 10px 14px 20px; max-width: 720px; width: 100%; margin: 0 auto; }
   .row { display: flex; margin: 10px 0; }
   .row.me { justify-content: flex-end; }
@@ -60,6 +64,7 @@
     padding: 12px 18px; font-size: 15px; cursor: pointer; letter-spacing: 2px;
   }
   #send:disabled { opacity: .5; }
+  /* 设置抽屉 */
   #setup {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
     z-index: 10; align-items: center; justify-content: center; padding: 20px;
@@ -87,6 +92,7 @@
 </head>
 <body>
 <header>
+  <a class="home" href="./index.html">← 书阁</a>
   <div class="t">苇间风小屋 🌾</div>
   <div class="s">束苇为篱，雀在其中</div>
   <button class="gear" onclick="openSetup()" title="设置">⚙</button>
