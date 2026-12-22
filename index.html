@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="束苇">
+<meta name="theme-color" content="#f6f1e7">
+<title>束苇 · 书阁</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{
+  --bg:#f6f1e7; --panel:#efe8d9; --ink:#2b2620; --ink2:#7a7266;
+  --accent:#8a6d3b; --line:#d8cdb8; --card:#fbf8f1;
+}
+.dark{
+  --bg:#191814; --panel:#201f1a; --ink:#cfc8ba; --ink2:#7d766a;
+  --accent:#b39b6d; --line:#35322a; --card:#22211c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Serif SC","Source Han Serif SC",STSong,SimSun,serif;transition:background .3s,color .3s}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;font-weight:600;letter-spacing:2px}
+header .vol{font-size:12px;color:var(--ink2)}
+.spacer{flex:1}
+button.ctl{background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+button.ctl:hover{border-color:var(--accent);color:var(--accent)}
+#toc{position:fixed;top:0;right:-300px;width:280px;height:100%;background:var(--panel);border-left:1px solid var(--line);transition:right .3s;z-index:20;overflow-y:auto;padding:18px}
+#toc.open{right:0}
+#toc h2{font-size:14px;color:var(--ink2);margin-bottom:14px;letter-spacing:3px}
+#toc a{display:block;padding:10px 12px;margin-bottom:6px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;cursor:pointer;border:1px solid transparent}
+#toc a:hover{background:var(--card)}
+#toc a.on{border-color:var(--accent);color:var(--accent)}
+#mask{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none;z-index:15}
+#mask.on{display:block}
+main{max-width:680px;margin:0 auto;padding:34px 20px 90px}
+.chap-head{text-align:center;margin:26px 0 40px}
+.chap-head .no{font-size:13px;color:var(--ink2);letter-spacing:6px}
+.chap-head h2{font-size:26px;font-weight:600;letter-spacing:8px;margin-top:10px}
+.chap-head .rule{width:52px;height:1px;background:var(--accent);margin:22px auto 0}
+p.body{font-size:var(--fs,18px);line-height:2.05;text-indent:2em;margin:0 0 1.1em;letter-spacing:.4px}
+p.sep{text-align:center;color:var(--accent);letter-spacing:8px;margin:2em 0}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
+.nav button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;font-family:inherit}
+.nav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.nav button:disabled{opacity:.35;cursor:default}
+.cover{text-align:center;padding:80px 20px 40px}
+.cover h1{font-size:34px;letter-spacing:14px;font-weight:600}
+.cover .sub{color:var(--ink2);margin-top:16px;font-size:14px;letter-spacing:3px;line-height:2}
+.cover .seal{display:inline-block;margin-top:34px;border:1px solid var(--accent);color:var(--accent);padding:10px 26px;letter-spacing:6px;font-size:14px;cursor:pointer;border-radius:4px}
+.cover .seal:hover{background:var(--accent);color:var(--bg)}
+footer{text-align:center;color:var(--ink2);font-size:12px;padding:30px 0 40px;letter-spacing:2px}
+@media(max-width:640px){
+p.body{font-size:var(--fs,17px)}
+header{gap:8px;padding:10px 12px}
+header h1{font-size:16px;letter-spacing:2px;white-space:nowrap}
+header .vol{display:none}
+button.ctl{padding:4px 8px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>束苇</h1><span class="vol">第一卷 · 笼中</span>
+  <div class="spacer"></div>
+  <button class="ctl" onclick="changeFont(-1)">A-</button>
+  <button class="ctl" onclick="changeFont(1)">A+</button>
+  <button class="ctl" onclick="toggleDark()">夜</button>
+  <button class="ctl" onclick="openToc()">目录</button>
+</header>
+<div id="mask" onclick="closeToc()"></div>
+<div id="toc"><h2>目 录</h2><div id="tocList"></div></div>
+<main id="view"></main>
+<footer>束苇为篱，雀在其中</footer>
+<script>
+const view = document.getElementById('view');
+const tocList = document.getElementById('tocList');
+let DATA = [];
+let cur = 0;
+try{ cur = parseInt(localStorage.getItem('suwei_cur')||'0',10)||0; }catch(e){}
+const dark0 = (()=>{ try{return localStorage.getItem('suwei_dark')==='1'}catch(e){return false} })();
+let fs_ = (()=>{ try{return parseFloat(localStorage.getItem('suwei_fs'))||18}catch(e){return 18} })();
+
+function applyDark(on){ document.documentElement.classList.toggle('dark', on); document.body.classList.toggle('dark', on); try{localStorage.setItem('suwei_dark',on?'1':'0')}catch(e){} }
+function toggleDark(){ applyDark(!document.body.classList.contains('dark')); }
+function changeFont(d){ fs_ = Math.max(14, Math.min(24, fs_+d)); document.documentElement.style.setProperty('--fs', fs_+'px'); try{localStorage.setItem('suwei_fs',fs_)}catch(e){} }
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toCN(x){
+  const d='零一二三四五六七八九';
+  if(x<=0) return String(x);
+  if(x<10) return d[x];
+  if(x===10) return '十';
+  if(x<20) return '十'+d[x%10];
+  if(x<100){ const t=Math.floor(x/10), o=x%10; return d[t]+'十'+(o?d[o]:''); }
+  const h=Math.floor(x/100), r=x%100;
+  let s=d[h]+'百';
+  if(r===0) return s;
+  if(r<10) return s+'零'+d[r];
+  return s+(r===10?'一十':toCN(r));
+}
+function parseTxt(txt, idx){
+  const lines = txt.replace(/\r\n/g,'\n').split('\n').map(s=>s.trim()).filter(s=>s.length>0);
+  const title = lines.length ? lines.shift() : '未命名';
+  const paras = lines.map(l => l==='※' ? {t:'sep'} : {t:'p', v:l});
+  return { num: toCN(idx), title: title, paras: paras };
+}
+function renderCover(){
+  view.innerHTML = '<div class="cover"><h1>束 苇</h1><div class="sub">束苇为篱，雀在其中<br>第一卷 · 笼中 · 共' + DATA.length + '章</div><div class="seal" onclick="show(0)">开 卷</div></div>';
+}
+function showError(msg){
+  view.innerHTML = '<div class="cover"><h1>束 苇</h1><div class="sub">' + esc(msg) + '</div></div>';
+}
+function show(i){
+  if(i < 0 || i >= DATA.length){ renderCover(); cur = -1; return; }
+  cur = i;
+  try{localStorage.setItem('suwei_cur',String(i))}catch(e){}
+  const c = DATA[i];
+  let h = '<div class="chap-head"><div class="no">第 ' + c.num + ' 章</div><h2>' + esc(c.title) + '</h2><div class="rule"></div></div>';
+  for(const p of c.paras){
+    h += (p.t==='sep') ? '<p class="sep">※</p>' : '<p class="body">' + esc(p.v) + '</p>';
+  }
+  h += '<div class="nav"><button ' + (i<=0?'disabled':'') + ' onclick="show(' + (i-1) + ')">上一章</button><button onclick="show(-1)">卷首</button><button ' + (i>=DATA.length-1?'disabled':'') + ' onclick="show(' + (i+1) + ')">下一章</button></div>';
+  view.innerHTML = h;
+  window.scrollTo({top:0});
+  [...tocList.children].forEach((a,k)=>a.classList.toggle('on', k===i));
+}
+function openToc(){ document.getElementById('toc').classList.add('open'); document.getElementById('mask').classList.add('on'); }
+function closeToc(){ document.getElementById('toc').classList.remove('open'); document.getElementById('mask').classList.remove('on'); }
+function buildToc(){
+  tocList.innerHTML = '';
+  DATA.forEach((c,i)=>{
+    const a = document.createElement('a');
+    a.textContent = '第' + c.num + '章 · ' + c.title;
+    a.onclick = ()=>{ show(i); closeToc(); };
+    tocList.appendChild(a);
+  });
+}
+async function loadAll(){
+  renderCover();
+  view.querySelector('.sub').textContent = '正在取书……';
+  const MAX = 500;
+  for(let i=1;i<=MAX;i++){
+    const url = 'https://gist.githubusercontent.com/yuciking/2f14389992e62c4716fdf7223b6add70/raw/ch' + String(i).padStart(3,'0') + '.txt';
+    let r;
+    try{ r = await fetch(url, {cache:'no-store'}); }
+    catch(e){ showError('取书失败：请通过网址（Netlify）打开书阁，不要直接双击本地文件。<br>若在网址下看到本页，请检查网络后刷新。'); return; }
+    if(!r.ok){ break; }
+    DATA.push(parseTxt(await r.text(), i));
+  }
+  if(DATA.length===0){ showError('书架上没有找到章节。请确认 gist 里有 ch001.txt，稍等片刻后刷新重试。'); return; }
+  if(cur > DATA.length-1) cur = DATA.length-1;
+  buildToc();
+  applyDark(dark0);
+  document.documentElement.style.setProperty('--fs', fs_+'px');
+  show(cur >= 0 ? cur : -1);
+}
+loadAll();
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  try{ navigator.serviceWorker.register('./sw.js'); }catch(e){}
+}
+</script>
+</body>
+</html>

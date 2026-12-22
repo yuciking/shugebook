@@ -1,0 +1,29 @@
+/* 束苇·书阁 离线缓存
+   - 页面外壳（本站文件）：缓存优先，离线可开
+   - 章节正文（gist）：先网络后缓存，断网时读上一版 */
+const CACHE = 'shuge-v1';
+const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET') return;
+  if (url.origin === location.origin) {
+    // 本站：缓存优先
+    e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+      if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
+      return r;
+    })));
+  } else if (url.hostname === 'gist.githubusercontent.com') {
+    // 章节正文：网络优先，失败回退缓存（离线也能读）
+    e.respondWith(fetch(e.request).then(r => {
+      if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
+      return r;
+    }).catch(() => caches.match(e.request)));
+  }
+});
