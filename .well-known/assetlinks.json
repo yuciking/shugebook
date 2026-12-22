@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.netlify.shugebook.twa",
+      "sha256_cert_fingerprints": [
+        "4C:FE:D7:AB:DB:6C:C7:53:B8:AB:62:9C:FD:1D:63:15:AC:AC:C3:37:F4:D4:D5:35:D5:67:4C:E1:16:75:11:72"
+      ]
+    }
+  }
+]
