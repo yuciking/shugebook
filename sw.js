@@ -1,7 +1,7 @@
-/* 束苇·书阁 离线缓存 v2
+/* 束苇·书阁 离线缓存 v3
    - 页面外壳（本站文件）：缓存优先，离线可开；换版本号即可强制刷新
    - 章节正文（本站「章节/」与老书库 gist）：先网络后缓存，断网时读上一版 */
-const CACHE = 'shuge-v2';
+const CACHE = 'shuge-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
 
 self.addEventListener('install', e => {
