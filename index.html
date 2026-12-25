@@ -474,7 +474,7 @@ async function loadAll(){
   /* 第一通道：按章（meta.json 小目录 + 一章一文件，按需加载） */
   try{
     const m = await fetchMeta();
-    if(m){ DATA = (m.titles||[]).map(function(t,i){ return {num:/^卷首/.test(t)?'卷首':toCN(i+1), title:t, paras:null}; });
+    if(m){ DATA = (m.titles||[]).map(function(t,i){ return {num:/^卷首/.test(t)?'卷首':toCN((/^卷首/.test(m.titles[0])?i:i+1)), title:t, paras:null}; /* 有卷首的书，正文从第一章起数 */ });
       if(DATA.length){ RES.ch='✓ 已连上'; ok = true; } else RES.ch='✗ 无内容';
     } else RES.ch='✗ 没找到目录';
   }catch(e){ RES.ch='✗ 连不上/超时'; }
