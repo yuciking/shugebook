@@ -371,7 +371,7 @@ function fetchT(url, ms, extra){
   return fetch(url, opt).finally(function(){ clearTimeout(timer); });
 }
 async function fetchJSON(url){ const r = await fetchT(url); if(!r.ok) throw new Error('bad'); return await r.json(); }
-function chLabel(c){ return (c.num==='卷首' ? '卷首' : '第'+c.num+'章') + ' · ' + c.title; }
+function chLabel(c){ return c.num==='卷首' ? c.title : ('第'+c.num+'章 · ' + c.title); }
 function toCN(n){const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n%10];const h=Math.floor(n/100);if(n>=100){return d[h]+'百'+(n%100===0?'':(n%100<10?'零'+d[n%100]:toCN(n%100)))}return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');}
 function parseTxt(txt, idx){
   const lines = txt.replace(/\r\n/g,'\n').split('\n').map(s=>s.trim()).filter(s=>s.length>0);
@@ -411,7 +411,7 @@ function setBook(b){
   document.getElementById('tocTitle').textContent = '📜 ' + BOOK.title + ' · 目录';
   document.getElementById('tocList').innerHTML = '';
 }
-function dataFromJSON(j){ return (j.chapters||[]).map((c,i)=>({num:toCN(i+1), title:c.title, paras:(c.lines||[]).map(l=>l==='※'?{t:'sep'}:{t:'p',v:l})})); }
+function dataFromJSON(j){ return (j.chapters||[]).map((c,i)=>({num:/^卷首/.test(c.title)?'卷首':toCN(i+1), title:c.title, paras:(c.lines||[]).map(l=>l==='※'?{t:'sep'}:{t:'p',v:l})})); }
 function useOffline(){
   try{
     const c = localStorage.getItem(lsK(null,'cache'));
@@ -474,7 +474,7 @@ async function loadAll(){
   /* 第一通道：按章（meta.json 小目录 + 一章一文件，按需加载） */
   try{
     const m = await fetchMeta();
-    if(m){ DATA = (m.titles||[]).map(function(t,i){ return {num:toCN(i+1), title:t, paras:null}; });
+    if(m){ DATA = (m.titles||[]).map(function(t,i){ return {num:/^卷首/.test(t)?'卷首':toCN(i+1), title:t, paras:null}; });
       if(DATA.length){ RES.ch='✓ 已连上'; ok = true; } else RES.ch='✗ 无内容';
     } else RES.ch='✗ 没找到目录';
   }catch(e){ RES.ch='✗ 连不上/超时'; }
