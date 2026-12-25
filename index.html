@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f2ead8">
-<!-- v36 · 双书版 · 书架清单驱动 · 每本书各自记进度（在 v35 钉死页高版之上） -->
+<!-- v37 · 束苇换稿版 · 卷首标签 · 换版自动归零进度（在 v36 双书版之上） -->
 <title>书阁 · 束苇 / 白昼回响</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/icon-192.png">
@@ -371,12 +371,13 @@ function fetchT(url, ms, extra){
   return fetch(url, opt).finally(function(){ clearTimeout(timer); });
 }
 async function fetchJSON(url){ const r = await fetchT(url); if(!r.ok) throw new Error('bad'); return await r.json(); }
+function chLabel(c){ return (c.num==='卷首' ? '卷首' : '第'+c.num+'章') + ' · ' + c.title; }
 function toCN(n){const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n%10];const h=Math.floor(n/100);if(n>=100){return d[h]+'百'+(n%100===0?'':(n%100<10?'零'+d[n%100]:toCN(n%100)))}return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');}
 function parseTxt(txt, idx){
   const lines = txt.replace(/\r\n/g,'\n').split('\n').map(s=>s.trim()).filter(s=>s.length>0);
   const title = lines.length ? lines.shift() : '未命名';
   const paras = lines.map(l => l==='※' ? {t:'sep'} : {t:'p', v:l});
-  return { num: toCN(idx), title: title, paras: paras };
+  return { num: /^卷首/.test(title) ? '卷首' : toCN(idx), title: title, paras: paras };
 }
 /* ================= 书架清单（多本书）================= */
 /* 书架.json 放在仓库根目录：books[] 每项 id/title/dir/cover/coverTitle/volume/slogan/count。
@@ -425,10 +426,7 @@ function useOffline(){
   return false;
 }
 /* 按章通道：仓库「章节/」文件夹，一章一个文件（ch001.txt…），meta.json 是小目录 */
-const JSONS = [
-  'https://cdn.jsdelivr.net/gh/yuciking/shugebook@main/chapters.json',
-  'https://yuciking.github.io/shugebook/chapters.json'
-];
+const JSONS = []; /* 合集通道已退役（2026-12-25《束苇》换稿）：按章通道两路 + 书匣离线 */
 let chSrc = null, chFailed = false;
 const chMemo = {};
 async function fetchMeta(){
@@ -487,7 +485,7 @@ async function loadAll(){
       catch(e){ RES[key]='✗ 连不上/超时'; }
     }
   }
-  if(!ok && BOOK.legacy){
+  if(false){ /* 老书库 gist 已退役 */
     const MAX = 500; let got = 0;
     for(let i=1;i<=MAX;i++){
       const url = 'https://gist.githubusercontent.com/yuciking/2f14389992e62c4716fdf7223b6add70/raw/ch' + String(i).padStart(3,'0') + '.txt';
@@ -501,6 +499,14 @@ async function loadAll(){
   }
   if(!ok && useOffline()) return;
   if(!ok){ showDiag(RES); return; }
+  try{
+    const oldT = JSON.parse(localStorage.getItem(lsK(null,'titles'))||'null');
+    if(oldT && oldT.length && DATA.length && oldT[0] !== DATA[0].title){
+      localStorage.removeItem(lsK(null,'cur')); localStorage.removeItem(lsK(null,'pos')); localStorage.removeItem(lsK(null,'cache'));
+      for(let i=1;i<=200;i++){ const k=lsK(null,'ch_'+i); if(!localStorage.getItem(k)) break; localStorage.removeItem(k); }
+      cur = -1; toast('📖 这本书换了新版本，进度已从卷首重新开始');
+    }
+  }catch(e){}
   try{ localStorage.setItem(lsK(null,'n'), String(DATA.length)); localStorage.setItem(lsK(null,'titles'), JSON.stringify(DATA.map(function(c){return c.title;}))); }catch(e){}
   await ensureCh(cur >= 0 ? cur : 0).catch(function(){});
   afterData();
@@ -563,7 +569,7 @@ function openChapter(){
 function chSaved(i){ try{ return !!(localStorage.getItem(lsK(null,'cache'))||localStorage.getItem(lsK(null,'ch_'+(i+1)))); }catch(e){ return false; } }
 function buildDlList(){
   const box = document.getElementById('dlList');
-  box.innerHTML = DATA.map((c,i)=>'<div class="dlrow"><span>第'+c.num+'章 · '+c.title+'</span>'+(chSaved(i)?'<button class="done" disabled>已存 ✓</button>':'<button onclick="dlCh('+i+')">存这一章</button>')+'</div>').join('');
+  box.innerHTML = DATA.map((c,i)=>'<div class="dlrow"><span>'+chLabel(c)+'</span>'+(chSaved(i)?'<button class="done" disabled>已存 ✓</button>':'<button onclick="dlCh('+i+')">存这一章</button>')+'</div>').join('');
 }
 function openDl(){ document.getElementById('dlN').textContent = DATA.length; buildDlList(); document.getElementById('dl').classList.add('on'); }
 async function dlAll(){
@@ -589,7 +595,7 @@ async function show(i, restore){
   else { cur = i; try{ localStorage.setItem(lsK(null,'cur'), String(i)); }catch(e){} }
   const el = document.getElementById('content');
   let c = cur >= 0 ? DATA[cur] : null;
-  document.getElementById('rtitle').textContent = c ? ('第'+c.num+'章 · '+c.title) : (BOOK.coverTitle||BOOK.title);
+  document.getElementById('rtitle').textContent = c ? chLabel(c) : (BOOK.coverTitle||BOOK.title);
   if(c && !c.paras){
     pageflow().innerHTML = '<div class="chload">取书中…</div>';
     try{ c = await ensureCh(cur); }
@@ -639,14 +645,14 @@ async function appendNext(){
     }
     if(!DATA[nxt].paras){ await ensureCh(nxt); }
     const c = DATA[nxt];
-  let h = '<div class="p chdiv">— 第'+c.num+'章 · '+c.title+' —</div>';
+  let h = '<div class="p chdiv">— '+chLabel(c)+' —</div>';
   for(const p of c.paras){ h += (p.t==='sep') ? '<div class="p sep">※</div>' : '<div class="p">'+esc(p.v)+'</div>'; }
   const sent = document.getElementById('hSentinel');
   if(sent){ sent.insertAdjacentHTML('beforebegin', h); } else { pageflow().insertAdjacentHTML('beforeend', h); }
   appendedUpto = nxt;
   savePos();
   try{ localStorage.setItem(lsK(null,'cur'), String(nxt)); }catch(e){}
-  document.getElementById('rtitle').textContent = '第'+c.num+'章 · '+c.title;
+  document.getElementById('rtitle').textContent = chLabel(c);
   document.getElementById('pct').textContent = (nxt+1)+'/'+DATA.length;
   document.getElementById('knob').style.setProperty('--x', (((nxt+1)/DATA.length*100)+'%'));
   [...document.querySelectorAll('#tocList a')].forEach((a,k)=>a.classList.toggle('on', k===appendedUpto));
@@ -663,7 +669,7 @@ document.getElementById('content').addEventListener('scroll', ()=>{
 function buildToc(){
   document.getElementById('tocTitle').textContent = '📜 ' + BOOK.title + ' · 目录';
   const t = document.getElementById('tocList');
-  t.innerHTML = DATA.map((c,i)=>'<a onclick="show('+i+');closeD(\'toc\')">第'+c.num+'章 · '+c.title+'</a>').join('');
+  t.innerHTML = DATA.map((c,i)=>'<a onclick="show('+i+');closeD(\'toc\')">'+chLabel(c)+'</a>').join('');
 }
 function openToc(){ document.getElementById('toc').classList.add('on'); }
 
@@ -759,7 +765,7 @@ function clearKey(){ try{ localStorage.removeItem('suwei_glmkey'); }catch(e){} c
 function openDiscuss(){
   const c = DATA[cur];
   const sel = String(getSelection ? getSelection() : '').trim();
-  document.getElementById('dquote').textContent = sel ? ('「'+sel.slice(0,60)+'」') : (c?('正在读：第'+c.num+'章 · '+c.title):'卷首');
+  document.getElementById('dquote').textContent = sel ? ('「'+sel.slice(0,60)+'」') : (c?('正在读：'+chLabel(c)):'卷首');
   document.getElementById('disc').classList.add('on');
 }
 function dpush(role, text){
@@ -776,7 +782,7 @@ function dsend(){
 }
 async function aiReply(text, out){
   const c = DATA[cur];
-  const ctx = c ? ('读者正在读《'+BOOK.title+'》第'+c.num+'章「'+c.title+'」') : ('读者在《'+BOOK.title+'》卷首');
+  const ctx = c ? ('读者正在读《'+BOOK.title+'》' + chLabel(c) + '') : ('读者在《'+BOOK.title+'》卷首');
   const quote = String(getSelection ? getSelection() : '').trim();
   if(key()){
     try{
@@ -784,7 +790,7 @@ async function aiReply(text, out){
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+key()},
         body: JSON.stringify({ model: model(), messages:[
-          {role:'system', content:'你是「苇间风」——小说《束苇》书阁的守阁人，温柔古风、偶尔俏皮，称读者为「小主人」。'+ctx+'。'+(BOOK.legacy?'已发布章节：束苇/普天之下/外面的风/验骨日/被带走的人/夜坐/一百次失败/听见/别回头/应和/旧案浮水。':'本书人物：沈砚、姜芜、迟音、万老板、小周、老曹、许念、方圆、陈奶奶；谜团：白昼回响、倒数「七」、12:47、手机录音「第七次」。')+(quote?('小主人划线引用了：「'+quote+'」'):'')+'。围绕文本陪读、解惑、聊人物，不剧透未写章节。回复不超过三句，用「」引号。'},
+          {role:'system', content:'你是「苇间风」——小说《束苇》书阁的守阁人，温柔古风、偶尔俏皮，称读者为「小主人」。'+ctx+'。'+(BOOK.legacy?'卷一《笼中》已发布：卷首·说书人/小满/三条规矩/一纸告示/渡口账/黑篷船/岸上书/秋汛/聘礼/验骨/玄阶下品/一口冷井。人物：许小满、杏儿、王石头、许长水、柳式、闻先生、谢先生、沈有年、韩执事、郑老九、说书人。':'本书人物：沈砚、姜芜、迟音、万老板、小周、老曹、许念、方圆、陈奶奶；谜团：白昼回响、倒数「七」、12:47、手机录音「第七次」。')+(quote?('小主人划线引用了：「'+quote+'」'):'')+'。围绕文本陪读、解惑、聊人物，不剧透未写章节。回复不超过三句，用「」引号。'},
           ...dhist.slice(-8).map(m=>({role: m.role==='me'?'user':'assistant', content:m.content}))
         ]})
       });
@@ -809,11 +815,11 @@ function localReply(t){
     if(/剧透|结局|下一章讲/.test(s)) return '🤫 倒数还剩几格，风不数给小主人听。一章一章撑过去。';
   }
   if(/剧透|结局|下一章讲/.test(s)) return '🤫 渡船不载生人，守阁人不载剧透。小主人一章一章撑过去嘛。';
-  if(/小满/.test(s)) return '🌾 许小满撑了三年船，眼睛比篙还直。泽心那半拍的声音，全世界就他记在账上。';
-  if(/杏儿/.test(s)) return '🌾 杏儿说，锚都不下的船不是路过的。这话小主人记着，后面有用。';
-  if(/青衫|船|先生/.test(s)) return '⛵ 那条乌篷船泊在三十丈外，锚不下，灯不点。问的不是名字，问的是什么，风还没吹到。';
+  if(/小满/.test(s)) return '🌾 许小满会算渡口的账，知道哪丛芦苇底下藏着暗流。可篱笆外面是什么，他还在慢慢编。';
+  if(/杏儿/.test(s)) return '🌾 杏儿的紫苇花边织得好，验骨那天她却在州城。有些「没赶上」，比「不如人」更沉。';
+  if(/船|先生|规矩/.test(s)) return '⛵ 黑篷船泊在渡口，脚不沾岸。谢先生问的是：规矩最初，是从哪条船起的。';
   if(/谢谢/.test(s)) return '🌾 不谢。小主人读书，我守灯，各守各的。';
-  return pick(['🌾 嗯……这话像泽心的水，看不透，但我喜欢听。再多说一点？','🌾 我记下了，跟记船缆的圈数一样。小主人读到验骨日了吗？','🌾 风把这句吹来时我正拨灯芯。说说书里的事？']);
+  return pick(['🌾 嗯……这话像泽心的水，看不透，但我喜欢听。再多说一点？','🌾 我记下了，跟记船缆的圈数一样。小主人读到验骨了吗？','🌾 风把这句吹来时我正拨灯芯。说说书里的事？']);
 }
 
 /* ================= 启动 ================= */
