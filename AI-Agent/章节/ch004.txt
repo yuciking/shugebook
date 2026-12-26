@@ -1,0 +1,20 @@
+第三阶段 · 应用上手
+本阶段三部，合计约二点三小时。学完马上能用进写作和日常。
+※
+十、《提示词工程零基础入门》
+大模型基础 · 97分钟 · 25.9万播放
+讲了什么：八个分P——基本原则、结构、框架、进阶技术、自动化、提示词攻防、实战场景。
+风评：五星，对你最值钱的一部。写小说让AI干活，全靠prompt功力，学完立刻能用。
+▶ 观看：https://www.bilibili.com/video/BV1nsuu6nEpt
+※
+十一、《从LLM到Agent Skill，打通底层逻辑》
+马克的技术工作坊 · 32分钟 · 239.7万播放（全收藏夹最高）
+讲了什么：LLM、Token、Context、Prompt、Tool、MCP、Agent、Skill概念大串联。
+风评：五星。看懂它，你就理解了「风」这类agent是怎么运作的。
+▶ 观看：https://www.bilibili.com/video/BV1E7wtzaEdq
+※
+十二、《Agent怎么选，一个视频讲清楚》
+仪绘士BY · 11分钟 · 16.7万播放
+讲了什么：Trae、豆包工作、千问办公等十款国产agent横评。
+风评：三星。选购参考，想配agent工具时再看不迟。
+▶ 观看：https://www.bilibili.com/video/BV1WV486FEz8
