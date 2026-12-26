@@ -1,0 +1,31 @@
+第二阶段 · 原理筑基
+本阶段五部，合计约三点三小时。看完能讲清「大模型到底怎么工作」。
+※
+五、《一小时从Transformer到大模型！》——本阶段主线课
+飞天闪客 · 58分钟 · 29万播放
+讲了什么：九个章节一条线——定义问题、词向量、前馈网络、Attention、Transformer、训练、大模型到Agent。
+风评：五星。整个收藏夹的主心骨，文字怎么变数字、注意力是什么、模型怎么练出来，串到底。
+▶ 观看：https://www.bilibili.com/video/BV15z4C6SEHT
+※
+六、《超强动画，一步一步解释Transformer原理》
+Eve的科学频道 · 10分钟 · 30.1万播放
+风评：四星。主线课看不懂的地方，来这找动画版答案。
+▶ 观看：https://www.bilibili.com/video/BV1ih4y1J7rx
+※
+七、《最强动画讲解Transformer》
+科研大佬发论文 · 83分钟 · 53.5万播放
+讲了什么：八个分P从函数讲到神经网络参数、CNN、词嵌入、RNN，最后落到Transformer与大模型百词速览。
+风评：四星。想再深一层就看；时间紧可只看后三P。
+▶ 观看：https://www.bilibili.com/video/BV1fj6vBfEnu
+※
+八、《万字科普DeepSeek R1底层原理》
+新石器公园 · 27分钟 · 61.2万播放
+讲了什么：DeepSeek R1凭什么震动世界，突破在哪。
+风评：四星。还能听懂「推理模型」和普通模型的区别。
+▶ 观看：https://www.bilibili.com/video/BV1cV93YGEoy
+※
+九、《DeepSeek-MOE原理讲解》
+RethinkFun · 18分钟 · 5.4万播放
+讲了什么：MoE专家混合架构，大模型为什么又强又省钱。
+风评：三星选看。看完第八部意犹未尽就补这部。
+▶ 观看：https://www.bilibili.com/video/BV1uUPieDEK1
