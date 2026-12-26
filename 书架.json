@@ -1,26 +1,36 @@
 {
-  "note": "书架清单：阅读器启动先取此文件。新书入库 = 在 books 里加一项 + 建好该书的 章节/ 目录（meta.json + ch001.txt…）。加书不用重打包 App。",
-  "books": [
-    {
-      "id": "shuwei",
-      "title": "束苇",
-      "dir": "章节/",
-      "cover": "b1",
-      "coverTitle": "束 苇",
-      "volume": "卷一 · 笼中",
-      "slogan": "束苇为篱，雀在其中",
-      "count": 12,
-      "legacy": true
-    },
-    {
-      "id": "baizhou",
-      "title": "白昼回响",
-      "dir": "白昼回响/章节/",
-      "cover": "b2",
-      "coverTitle": "白昼回响",
-      "volume": "第一卷 · 冰封七日",
-      "slogan": "听见的人会忘记，他什么都没忘",
-      "count": 7
-    }
-  ]
+ "note": "书架清单：阅读器启动先取此文件。新书入库 = 在 books 里加一项 + 建好该书的 章节/ 目录（meta.json + ch001.txt…）。加书不用重打包 App。",
+ "books": [
+  {
+   "id": "shuwei",
+   "title": "束苇",
+   "dir": "章节/",
+   "cover": "b1",
+   "coverTitle": "束 苇",
+   "volume": "卷一 · 笼中",
+   "slogan": "束苇为篱，雀在其中",
+   "count": 12,
+   "legacy": true
+  },
+  {
+   "id": "baizhou",
+   "title": "白昼回响",
+   "dir": "白昼回响/章节/",
+   "cover": "b2",
+   "coverTitle": "白昼回响",
+   "volume": "第一卷 · 冰封七日",
+   "slogan": "听见的人会忘记，他什么都没忘",
+   "count": 7
+  },
+  {
+   "id": "aiagent",
+   "title": "ai——Agent",
+   "dir": "AI-Agent/章节/",
+   "cover": "b3",
+   "coverTitle": "AI·Agent",
+   "volume": "从头学 · 观片笔记",
+   "slogan": "先把黑话扫盲，再把原理走通",
+   "count": 5
+  }
+ ]
 }
