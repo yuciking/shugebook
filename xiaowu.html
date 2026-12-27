@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f6efe0">
+<script>
+/* 线上优先（2026-12-27 铸）：壳内本地页（file://）一打开就跳线上最新 UI——
+   从此守阁人改 UI，推上 GitHub 即生效，壳不用重装；断网则留在本地壳兜底，不致黑屏 */
+(function(){
+  try{
+    if(location.protocol === 'file:' && navigator.onLine){
+      var pg = (location.pathname.split('/').pop() || 'index.html');
+      location.replace('https://yuciking.github.io/shugebook/' + pg);
+    }
+  }catch(e){}
+})();
+</script>
 <!-- v38 同款皮肤 · 交互修复版（2026-12-27）：请求通道换成 XHR（App 内嵌页 fetch 会被新 WebView 拦下），交互全面加固 -->
 <title>苇间风小屋 · 束苇</title>
 <style>
@@ -173,6 +185,11 @@ async function send(){
 }
 wire();
 if(hist.length===0){ boot(); } else { render(); }
+
+/* 线上优先的离线底座（2026-12-27）：注册 sw v7——有网永远拿到最新 UI，断网读缓存与书匣 */
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>

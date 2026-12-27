@@ -8,6 +8,18 @@
 <title>书阁 · 束苇 / 白昼回响</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/icon-192.png">
+<script>
+/* 线上优先（2026-12-27 铸）：壳内本地页（file://）一打开就跳线上最新 UI——
+   从此守阁人改 UI，推上 GitHub 即生效，壳不用重装；断网则留在本地壳兜底，不致黑屏 */
+(function(){
+  try{
+    if(location.protocol === 'file:' && navigator.onLine){
+      var pg = (location.pathname.split('/').pop() || 'index.html');
+      location.replace('https://yuciking.github.io/shugebook/' + pg);
+    }
+  }catch(e){}
+})();
+</script>
 <style>
 /* ============ 设计令牌 ============ */
 :root{
@@ -1084,6 +1096,11 @@ function localReply(t){
 applyNight(); applyFs(); applyMode();
 buildShelf();
 loadShelf().then(function(){ setBook(lastBook()); buildShelf(); loadAll(); });
+
+/* 线上优先的离线底座（2026-12-27）：注册 sw v7——有网永远拿到最新 UI，断网读缓存与书匣 */
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>
