@@ -2,40 +2,47 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f4efe4">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe0">
+<!-- v38 同款皮肤 · 交互修复版（2026-12-27）：请求通道换成 XHR（App 内嵌页 fetch 会被新 WebView 拦下），交互全面加固 -->
 <title>苇间风小屋 · 束苇</title>
 <style>
 :root{
-  --paper:#f4efe4; --ink:#3a3428; --ink2:#8a8172; --teal:#4e9d8a; --teal2:#7fc0ae;
-  --line:#e0d5bd; --card:#fffdf6; --serif:'Ma Shan Zheng','Noto Serif SC','Songti SC',serif;
+  --paper:#f6efe0; --paper2:#f0e7d3; --ink:#33302a; --ink2:#8d8474;
+  --teal:#3e8f7d; --teal2:#7fc0ae; --brown:#7a5c3e;
+  --line:#e4d9c0; --card:#fffdf6;
+  --shadow:0 1px 2px rgba(80,60,25,.06),0 8px 24px rgba(80,60,25,.09);
+  --serif:'Ma Shan Zheng','Noto Serif SC','Songti SC','STSongti-SC','SimSun',serif;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
 }
-body.night{--paper:#20241f;--ink:#cfc9b8;--ink2:#8d887c;--line:#3a403a;--card:#2b302b;--teal2:#3f7a6c;}
+body.night{--paper:#171a17;--paper2:#1d211d;--ink:#d5cfbd;--ink2:#948e80;--teal:#6fbfa8;--teal2:#3e8f7d;--line:#2e332e;--card:#222722;}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:var(--paper);color:var(--ink);font-family:var(--serif);height:100vh;display:flex;flex-direction:column;transition:background .3s,color .3s}
-header{padding:16px 16px 12px;text-align:center;position:relative;border-bottom:1px solid var(--line);background:var(--paper)}
-header .gear{position:absolute;right:14px;top:13px;background:none;border:none;font-size:19px;color:var(--ink2);cursor:pointer}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);height:100vh;height:100dvh;display:flex;flex-direction:column;transition:background .3s,color .3s}
+header{padding:calc(14px + var(--sat)) 16px 10px;text-align:center;position:relative;border-bottom:1px solid var(--line);background:var(--paper)}
+header .gear{position:absolute;right:14px;top:calc(12px + var(--sat));background:none;border:none;font-size:19px;color:var(--ink2);cursor:pointer;padding:6px;border-radius:10px}
+header .gear:active{background:var(--line)}
 header h1{font-size:20px;letter-spacing:5px;font-weight:normal}
 header p{font-size:12px;color:var(--ink2);margin-top:5px;letter-spacing:2px}
 #wire{font-size:11px;color:var(--teal);text-align:center;padding:6px 0;border-bottom:1px solid var(--line);letter-spacing:1px}
 #chat{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:12px}
 .msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word;animation:up .4s ease}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
-.msg.me{align-self:flex-end;background:var(--teal2);color:#fff;border-bottom-right-radius:3px}
-.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--teal),#2e7263);color:#fff;border-bottom-right-radius:3px}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:3px;box-shadow:var(--shadow)}
 .msg.typing{color:var(--ink2);font-style:italic}
 #bar{display:flex;gap:8px;padding:12px 12px 10px;border-top:1px solid var(--line);background:var(--paper)}
 #inp{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--ink);padding:11px 15px;font-size:14px;outline:none;font-family:var(--serif)}
 #inp:focus{border-color:var(--teal2)}
 #send{background:var(--teal);color:#fff;border:none;border-radius:18px;padding:0 20px;font-size:14px;letter-spacing:2px;cursor:pointer;font-family:var(--serif)}
-.botbar{display:flex;justify-content:space-around;align-items:center;padding:10px 0 14px;border-top:1px solid var(--line);background:var(--paper)}
-.botbar button{background:none;border:none;color:var(--ink2);font-family:var(--serif);font-size:13px;letter-spacing:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+#send:active{opacity:.8}
+.botbar{display:flex;justify-content:space-around;align-items:center;padding:8px 0 calc(12px + var(--sab));border-top:1px solid var(--line);background:var(--paper)}
+.botbar button{background:none;border:none;color:var(--ink2);font-family:var(--serif);font-size:13px;letter-spacing:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px}
 .botbar button .ic{font-size:20px}
 .botbar button.on{color:var(--teal)}
 #setup{position:fixed;inset:0;background:rgba(20,18,10,.5);display:none;align-items:center;justify-content:center;z-index:9}
 #setup.on{display:flex}
-#setup .card{background:var(--paper);border-radius:14px;padding:24px;width:88%;max-width:340px}
-#setup h3{font-size:16px;color:#7a5c3e;letter-spacing:3px;margin-bottom:10px;font-weight:normal}
+#setup .card{background:var(--paper);border-radius:16px;padding:24px;width:88%;max-width:340px}
+#setup h3{font-size:16px;color:var(--brown);letter-spacing:3px;margin-bottom:10px;font-weight:normal}
 body.night #setup h3{color:var(--teal)}
 #setup p{font-size:12px;color:var(--ink2);line-height:1.9;margin-bottom:10px}
 #setup input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font-size:13px;margin-bottom:10px;font-family:var(--serif);outline:none}
@@ -47,12 +54,12 @@ body.night #setup h3{color:var(--teal)}
 <header>
   <h1>苇 间 风 小 屋 🌾</h1>
   <p>束苇为篱 · 雀在其中</p>
-  <button class="gear" onclick="openSetup()">⚙</button>
+  <button class="gear" onclick="openSetup()" aria-label="灯芯设置">⚙</button>
 </header>
 <div id="wire"></div>
 <div id="chat"></div>
 <div id="bar">
-  <input id="inp" placeholder="和苇间风说点什么" onkeydown="if(event.key==='Enter')send()">
+  <input id="inp" placeholder="和苇间风说点什么" enterkeyhint="send" onkeydown="if(event.key==='Enter')send()">
   <button id="send" onclick="send()">送出</button>
 </div>
 <div class="botbar">
@@ -62,7 +69,7 @@ body.night #setup h3{color:var(--teal)}
 <div id="setup" onclick="if(event.target===this)closeSetup()">
   <div class="card">
     <h3>⚙ 灯芯 · 真实 AI</h3>
-    <p>小屋默认由<b>本地灯芯</b>点亮（离线可用）。想和<b>真正的 GLM</b> 聊：电脑浏览器打开 <b>bigmodel.cn/usercenter/proj-mgmt/apikeys</b> 新建「标准 API Key」→ 复制粘贴到下面。若报错请把模型名改为 <b>glm-4.7-flash</b>。</p>
+    <p>小屋默认由<b>本地灯芯</b>点亮（离线可用）。想和<b>真正的 GLM</b> 聊：电脑浏览器打开 <b>bigmodel.cn/usercenter/proj-mgmt/apikeys</b> 新建「标准 API Key」→ 复制粘贴到下面。若报错请把模型名改为 <b>glm-4.7-flash</b>。密钥以 <b>sk-</b> 开头则走硅基流动（可聊 DeepSeek）。</p>
     <input id="keyIn" type="password" placeholder="粘贴 GLM API 密钥（可选）">
     <input id="modelIn" placeholder="模型名（默认 glm-4.7-flash）">
     <button onclick="saveKey()">点亮 GLM 火焰</button>
@@ -77,6 +84,10 @@ try{ hist = JSON.parse(localStorage.getItem('suwei_chat')||'[]'); }catch(e){ his
 try{ if(localStorage.getItem('suwei_night')==='1') document.body.classList.add('night'); }catch(e){}
 function key(){ try{ return localStorage.getItem('suwei_glmkey')||''; }catch(e){ return ''; } }
 function model(){ try{ return localStorage.getItem('suwei_glmmodel')||'glm-4.7-flash'; }catch(e){ return 'glm-4.7-flash'; } }
+/* 密钥以 sk- 开头 → 硅基流动通道（可聊 DeepSeek），否则走智谱 GLM —— 与书阁阅读器同一套规矩 */
+function isSF(){ return (key()||'').indexOf('sk-')===0; }
+function aiEndpoint(){ return isSF() ? 'https://api.siliconflow.cn/v1/chat/completions' : 'https://open.bigmodel.cn/api/paas/v4/chat/completions'; }
+function aiModel(){ var m=model(); return (isSF()&&m==='glm-4.7-flash')?'deepseek-ai/DeepSeek-V3.2':m; }
 function wire(){ document.getElementById('wire').textContent = key() ? '🕯 灯芯：GLM 火焰已接入' : '🕯 灯芯：本地长明 · 免密钥 · 永远在线'; }
 function openSetup(){ document.getElementById('keyIn').value=key(); document.getElementById('modelIn').value=model(); document.getElementById('setup').classList.add('on'); }
 function closeSetup(){ document.getElementById('setup').classList.remove('on'); }
@@ -88,18 +99,27 @@ function saveKey(){
 function clearKey(){ try{ localStorage.removeItem('suwei_glmkey'); }catch(e){} closeSetup(); wire(); push('bot','🕯 火焰收了，本地灯芯还亮着，我一直都在。'); }
 function clearChat(){ try{ localStorage.removeItem('suwei_chat'); }catch(e){} hist=[]; boot(); }
 function save(){ try{ localStorage.setItem('suwei_chat', JSON.stringify(hist.slice(-40))); }catch(e){} }
-function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function push(role, text){ hist.push({role,content:text}); save(); render(); }
 function render(){
-  chat.innerHTML = hist.map(m=>'<div class="msg '+m.role+'">'+esc(m.content)+'</div>').join('');
+  chat.innerHTML = hist.map(function(m){ return '<div class="msg '+m.role+'">'+esc(m.content)+'</div>'; }).join('');
   chat.scrollTop = chat.scrollHeight;
 }
 function boot(){ push('bot','🌾 苇间风在芦苇丛里飘了。小主人，今天书阁有什么事嘛？'); }
-function fetchT(url, ms, extra){
-  const ctl = new AbortController();
-  const timer = setTimeout(function(){ ctl.abort(); }, ms || 20000);
-  const opt = Object.assign({cache:'no-store', signal: ctl.signal}, extra || {});
-  return fetch(url, opt).finally(function(){ clearTimeout(timer); });
+/* XHR 通道（2026-12-27 修）：与阅读器同一铸法——App 内嵌页（file://）在跨域豁免下
+   只有 XHR 百分百通行，fetch 会被新 WebView 拦下，小屋此前失灵就是这条通道断了 */
+function xhrT(url, ms, extra){
+  extra = extra || {};
+  return new Promise(function(res, rej){
+    var x = new XMLHttpRequest();
+    x.open(extra.method||'GET', url, true);
+    x.timeout = ms || 20000;
+    try{ if(extra.headers){ for(var h in extra.headers){ x.setRequestHeader(h, extra.headers[h]); } } }catch(e){}
+    x.onload = function(){ res({ ok: x.status>=200 && x.status<300, status: x.status, json: function(){ return Promise.resolve(JSON.parse(x.responseText)); } }); };
+    x.onerror = function(){ rej(new TypeError('通道没接通（断网或被拦）')); };
+    x.ontimeout = x.onabort = function(){ rej(new TypeError('通道超时')); };
+    x.send(extra.body||null);
+  });
 }
 const pick = a => a[Math.floor(Math.random()*a.length)];
 function localReply(t){
@@ -117,10 +137,10 @@ function localReply(t){
   return pick(['🌾 嗯……这话像泽心的水，看不透，但我喜欢听。再多说一点？','🌾 我记下了，跟记船缆的圈数一样。换个话题——小主人读到《验骨》了吗？','🌾 这屋三面是苇一面是话，随便说，我都接得住。']);
 }
 async function glmReply(text){
-  const res = await fetchT('https://open.bigmodel.cn/api/paas/v4/chat/completions', 20000, {
+  const res = await xhrT(aiEndpoint(), 20000, {
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+key()},
-    body: JSON.stringify({ model:model(), messages:[
+    body: JSON.stringify({ model:aiModel(), messages:[
       {role:'system', content:'你是「苇间风」——小说《束苇》书阁的守阁人，温柔古风、偶尔俏皮，称聊天者为「小主人」。读者已读至卷一第十一章《一口冷井》。可谈书中人物与事（许小满、杏儿、王石头、许长水、柳式、闻先生、谢先生、沈有年、韩执事、郑老九、说书人、束苇镇、苇泽、渡口、三条规矩、验骨、清溪观、黑篷船、听息），不剧透未写章节，回复简短不超过三句，用「」引号。'},
       ...hist.slice(-8).map(m=>({role: m.role==='me'?'user':'assistant', content:m.content}))
     ]})
