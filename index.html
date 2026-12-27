@@ -9,13 +9,42 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/icon-192.png">
 <script>
-/* 线上优先（2026-12-27 铸）：壳内本地页（file://）一打开就跳线上最新 UI——
-   从此守阁人改 UI，推上 GitHub 即生效，壳不用重装；断网则留在本地壳兜底，不致黑屏 */
+/* 线上优先（2026-12-27 铸）：
+   ① 壳内本地页（file://）打开即跳线上最新 UI——从此改 UI 推上 GitHub 即生效，壳不用重装；
+      跳之前把本机阅读进度与设置打包带上（书匣章节除外，线上会重新取）；
+      断网则留在本地壳兜底，不致黑屏。
+   ② 线上页收到 ?mig= 就把旧居的进度与设置接进新家。 */
 (function(){
   try{
+    var m = location.search.match(/[?&]mig=([^&]+)/);
+    if(m){
+      var obj = JSON.parse(decodeURIComponent(escape(atob(m[1])))), moved = 0;
+      for(var k in obj){
+        try{
+          if(k === 'suwei_shuwei_cur'){
+            var oldC = parseInt(localStorage.getItem(k)||'-1',10), nw = parseInt(obj[k],10);
+            if(!isNaN(nw) && nw > (isNaN(oldC)?-1:oldC)){ localStorage.setItem(k, String(nw)); moved++; }
+          } else if(localStorage.getItem(k) === null){ localStorage.setItem(k, obj[k]); moved++; }
+        }catch(e){}
+      }
+      history.replaceState(null, '', location.pathname);
+      if(moved) setTimeout(function(){ try{ toast('🌾 阅读进度已从旧居搬进新家'); }catch(e){} }, 1200);
+      return;
+    }
+  }catch(e){}
+  try{
     if(location.protocol === 'file:' && navigator.onLine){
-      var pg = (location.pathname.split('/').pop() || 'index.html');
-      location.replace('https://yuciking.github.io/shugebook/' + pg);
+      var mig = {}, total = 0;
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k.indexOf('suwei_') === 0 && k.indexOf('_ch_') < 0 && k.indexOf('_cache') < 0 && k !== 'suwei_chat'){
+          var v = localStorage.getItem(k); if(v !== null){ mig[k] = v; total += k.length + v.length; }
+        }
+      }
+      if(total > 60000){ delete mig.suwei_shelf; }
+      var qs = '';
+      try{ qs = '?mig=' + btoa(unescape(encodeURIComponent(JSON.stringify(mig)))); }catch(e){}
+      location.replace('https://yuciking.github.io/shugebook/index.html' + qs);
     }
   }catch(e){}
 })();
