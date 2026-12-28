@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f6efe0">
 <script>
-/* 线上优先（2026-12-27 铸）：壳内本地页（file://）一打开就跳线上最新 UI——
-   从此守阁人改 UI，推上 GitHub 即生效，壳不用重装；断网则留在本地壳兜底，不致黑屏 */
+/* 线上优先（2026-12-27 铸）：壳内本地页（file://）一打开就跳线上最新 UI；断网则留在本地壳兜底 */
 (function(){
   try{
     if(location.protocol === 'file:' && navigator.onLine){
@@ -16,72 +15,126 @@
   }catch(e){}
 })();
 </script>
-<!-- v38 同款皮肤 · 交互修复版（2026-12-27）：请求通道换成 XHR（App 内嵌页 fetch 会被新 WebView 拦下），交互全面加固 -->
+<!-- v38 小屋 · 与书架同一套设计语言（2026-12-28）：同令牌/同顶栏/同底栏/同弹层，只换皮不换骨 -->
 <title>苇间风小屋 · 束苇</title>
 <style>
+/* ============ 设计令牌（与书架 index 完全同源） ============ */
 :root{
   --paper:#f6efe0; --paper2:#f0e7d3; --ink:#33302a; --ink2:#8d8474;
   --teal:#3e8f7d; --teal2:#7fc0ae; --brown:#7a5c3e;
   --line:#e4d9c0; --card:#fffdf6;
+  --barbg:rgba(246,239,224,.92);
   --shadow:0 1px 2px rgba(80,60,25,.06),0 8px 24px rgba(80,60,25,.09);
-  --serif:'Ma Shan Zheng','Noto Serif SC','Songti SC','STSongti-SC','SimSun',serif;
+  --serif:system-ui,-apple-system,'PingFang SC','HarmonyOS Sans SC','MiSans','Noto Sans CJK SC','Microsoft YaHei',sans-serif;
+  --bookserif:'Songti SC','STSongti-SC','SimSun','Noto Serif CJK SC',serif;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
 }
-body.night{--paper:#171a17;--paper2:#1d211d;--ink:#d5cfbd;--ink2:#948e80;--teal:#6fbfa8;--teal2:#3e8f7d;--line:#2e332e;--card:#222722;}
+body.night{
+  --paper:#171a17; --paper2:#1d211d; --ink:#d5cfbd; --ink2:#948e80;
+  --teal:#6fbfa8; --teal2:#3e8f7d; --brown:#b8a07e;
+  --line:#2e332e; --card:#222722;
+  --barbg:rgba(29,33,29,.92);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:var(--paper);color:var(--ink);font-family:var(--serif);height:100vh;height:100dvh;display:flex;flex-direction:column;transition:background .3s,color .3s}
-header{padding:calc(14px + var(--sat)) 16px 10px;text-align:center;position:relative;border-bottom:1px solid var(--line);background:var(--paper)}
-header .gear{position:absolute;right:14px;top:calc(12px + var(--sat));background:none;border:none;font-size:19px;color:var(--ink2);cursor:pointer;padding:6px;border-radius:10px}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);letter-spacing:.4px;height:100vh;height:100dvh;display:flex;flex-direction:column;transition:background .3s,color .3s}
+::selection{background:rgba(62,143,125,.25)}
+
+/* ============ 顶栏：与书架 header 同款 ============ */
+header{padding:calc(16px + var(--sat)) 22px 8px;position:relative;border-bottom:none;background:var(--paper)}
+header .hrow{display:flex;align-items:center;gap:12px}
+header .mark{width:40px;height:40px;color:var(--teal);flex-shrink:0;background:rgba(62,143,125,.1);border-radius:13px;display:flex;align-items:center;justify-content:center}
+header .mark svg{width:24px;height:24px}
+header h1{font-size:22px;letter-spacing:4px;font-weight:600;line-height:1.2;font-family:var(--bookserif)}
+header .gear{margin-left:auto;background:none;border:none;color:var(--ink2);cursor:pointer;padding:8px;border-radius:12px;transition:background .15s}
 header .gear:active{background:var(--line)}
-header h1{font-size:20px;letter-spacing:5px;font-weight:normal}
-header p{font-size:12px;color:var(--ink2);margin-top:5px;letter-spacing:2px}
-#wire{font-size:11px;color:var(--teal);text-align:center;padding:6px 0;border-bottom:1px solid var(--line);letter-spacing:1px}
-#chat{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word;animation:up .4s ease}
+header .gear svg{width:23px;height:23px;display:block}
+header p{font-size:12px;color:var(--ink2);letter-spacing:3px;margin-top:8px;padding-left:52px}
+
+/* 灯芯状态：细条一枚，像书架 header 下的小字 */
+#wire{font-size:11px;color:var(--teal);letter-spacing:2px;padding:4px 22px 10px 52px;background:var(--paper)}
+
+/* ============ 聊天：与阅读器苇间风抽屉 #dchat 同款 ============ */
+#chat{flex:1;overflow-y:auto;padding:18px 22px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+#chat::-webkit-scrollbar{display:none}
+.msg{max-width:84%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:up .4s ease}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
-.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--teal),#2e7263);color:#fff;border-bottom-right-radius:3px}
-.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:3px;box-shadow:var(--shadow)}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--teal),#2e7263);color:#fff;border-bottom-right-radius:5px}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;box-shadow:var(--shadow)}
+body.night .msg.bot{border-color:var(--line)}
 .msg.typing{color:var(--ink2);font-style:italic}
-#bar{display:flex;gap:8px;padding:12px 12px 10px;border-top:1px solid var(--line);background:var(--paper)}
-#inp{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--ink);padding:11px 15px;font-size:14px;outline:none;font-family:var(--serif)}
+
+/* ============ 输入栏：与苇间风抽屉 #dbar 同款 ============ */
+#bar{display:flex;gap:8px;padding:12px 22px 10px;border-top:1px solid var(--line);background:var(--barbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#inp{flex:1;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:11px 16px;font-size:13.5px;font-family:var(--serif);outline:none;color:var(--ink);letter-spacing:.4px}
 #inp:focus{border-color:var(--teal2)}
-#send{background:var(--teal);color:#fff;border:none;border-radius:18px;padding:0 20px;font-size:14px;letter-spacing:2px;cursor:pointer;font-family:var(--serif)}
+#send{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:0 18px;font-size:13.5px;letter-spacing:2px;cursor:pointer;font-family:var(--serif);transition:opacity .15s}
 #send:active{opacity:.8}
-.botbar{display:flex;justify-content:space-around;align-items:center;padding:8px 0 calc(12px + var(--sab));border-top:1px solid var(--line);background:var(--paper)}
-.botbar button{background:none;border:none;color:var(--ink2);font-family:var(--serif);font-size:13px;letter-spacing:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px}
-.botbar button .ic{font-size:20px}
-.botbar button.on{color:var(--teal)}
-#setup{position:fixed;inset:0;background:rgba(20,18,10,.5);display:none;align-items:center;justify-content:center;z-index:9}
+
+/* ============ 底栏：与书架 .botbar 同款（毛玻璃 + SVG 图标） ============ */
+.botbar{
+  display:flex;justify-content:space-around;align-items:center;
+  padding:8px 0 calc(12px + var(--sab));
+  border-top:1px solid var(--line);background:var(--barbg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.botbar button{
+  background:none;border:none;color:var(--ink2);font-size:11.5px;letter-spacing:2px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+  min-width:76px;padding:6px 0;border-radius:12px;transition:color .15s;font-family:var(--serif);
+}
+.botbar button svg{width:24px;height:24px;display:block}
+.botbar button.on{color:var(--teal);font-weight:600}
+
+/* ============ 弹层：与书架 .modal 底部抽屉卡同款 ============ */
+#setup{position:fixed;inset:0;background:rgba(20,18,10,.5);display:none;align-items:flex-end;justify-content:center;z-index:40}
 #setup.on{display:flex}
-#setup .card{background:var(--paper);border-radius:16px;padding:24px;width:88%;max-width:340px}
-#setup h3{font-size:16px;color:var(--brown);letter-spacing:3px;margin-bottom:10px;font-weight:normal}
-body.night #setup h3{color:var(--teal)}
-#setup p{font-size:12px;color:var(--ink2);line-height:1.9;margin-bottom:10px}
-#setup input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font-size:13px;margin-bottom:10px;font-family:var(--serif);outline:none}
-#setup button{width:100%;padding:10px;border:none;border-radius:8px;background:var(--teal);color:#fff;font-size:14px;letter-spacing:2px;cursor:pointer;font-family:var(--serif);margin-bottom:8px}
-#setup button.ghost{background:none;border:1px solid var(--line);color:var(--ink2)}
+#setup .card{
+  background:var(--paper);border-radius:24px 24px 0 0;
+  padding:14px 24px calc(26px + var(--sab));
+  width:100%;max-width:520px;max-height:80vh;overflow-y:auto;
+  box-shadow:0 -8px 40px rgba(0,0,0,.25);
+  animation:sheetup .32s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes sheetup{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+#setup .card::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
+#setup h3{font-size:16px;color:var(--ink);letter-spacing:2px;margin-bottom:6px;font-weight:600}
+#setup p{font-size:12.5px;color:var(--ink2);line-height:1.9;margin-bottom:12px}
+#setup input{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:12px 14px;font-size:13.5px;margin-bottom:10px;font-family:var(--serif);outline:none;transition:border-color .15s}
+#setup input:focus{border-color:var(--teal2)}
+#setup button{width:100%;padding:13px;border:none;border-radius:14px;background:var(--teal);color:#fff;font-size:14.5px;letter-spacing:2px;cursor:pointer;font-family:var(--serif);margin-bottom:9px;transition:opacity .15s}
+#setup button:active{opacity:.8}
+#setup button.ghost{background:none;border:1.5px solid var(--line);color:var(--ink2)}
+@media(min-width:640px){
+  #setup{align-items:center}
+  #setup .card{max-width:380px;border-radius:20px;padding:24px}
+  #setup .card::before{display:none}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>苇 间 风 小 屋 🌾</h1>
+  <div class="hrow">
+    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="苇间风"><path d="M3 8.5c2.2-2.4 5.2-2.4 6.2 0"/><path d="M2.5 12.5c2.6-1.8 5.4-1.8 7.4 0"/><path d="M13.5 21V8.5"/><ellipse cx="13.5" cy="6.3" rx="1.7" ry="2.8"/><path d="M9 21v-6.5"/><path d="M9 14.5c-1.4-.9-2-2.3-1.7-3.8"/><path d="M18 21v-5.5"/><path d="M18 15.5c1.4-.9 2-2.3 1.7-3.8"/></svg></span>
+    <h1>苇间风小屋</h1>
+    <button class="gear" onclick="openSetup()" aria-label="灯芯设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 4v9.6l-7 4-7-4V7.2z"/><circle cx="12" cy="12" r="2.4"/></svg></button>
+  </div>
   <p>束苇为篱 · 雀在其中</p>
-  <button class="gear" onclick="openSetup()" aria-label="灯芯设置">⚙</button>
 </header>
 <div id="wire"></div>
 <div id="chat"></div>
 <div id="bar">
-  <input id="inp" placeholder="和苇间风说点什么" enterkeyhint="send" onkeydown="if(event.key==='Enter')send()">
+  <input id="inp" placeholder="问苇间风…" enterkeyhint="send" onkeydown="if(event.key==='Enter')send()">
   <button id="send" onclick="send()">送出</button>
 </div>
 <div class="botbar">
-  <button onclick="location.href='./index.html'"><span class="ic">📚</span>书架</button>
-  <button class="on"><span class="ic">🌾</span>小屋</button>
+  <button onclick="location.href='./index.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3v16H5z"/><path d="M10 4h3v16h-3z"/><path d="M14.5 5.5l2.9-.8 4 14.5-2.9.8z"/></svg>书架</button>
+  <button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 5l8 6.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>小屋</button>
 </div>
 <div id="setup" onclick="if(event.target===this)closeSetup()">
   <div class="card">
-    <h3>⚙ 灯芯 · 真实 AI</h3>
-    <p>小屋默认由<b>本地灯芯</b>点亮（离线可用）。想和<b>真正的 GLM</b> 聊：电脑浏览器打开 <b>bigmodel.cn/usercenter/proj-mgmt/apikeys</b> 新建「标准 API Key」→ 复制粘贴到下面。若报错请把模型名改为 <b>glm-4.7-flash</b>。密钥以 <b>sk-</b> 开头则走硅基流动（可聊 DeepSeek）。</p>
+    <h3>灯芯 · 真实 AI</h3>
+    <p>小屋默认由<b>本地灯芯</b>点亮（离线可用）。想接<b>真正的 GLM</b>：电脑浏览器打开 <b>bigmodel.cn/usercenter/proj-mgmt/apikeys</b> 新建「标准 API Key」→ 复制粘贴到下面。若报错请把模型名改为 <b>glm-4.7-flash</b>。密钥以 <b>sk-</b> 开头则走硅基流动（可聊 DeepSeek）。</p>
     <input id="keyIn" type="password" placeholder="粘贴 GLM API 密钥（可选）">
     <input id="modelIn" placeholder="模型名（默认 glm-4.7-flash）">
     <button onclick="saveKey()">点亮 GLM 火焰</button>
